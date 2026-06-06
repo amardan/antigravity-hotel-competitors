@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VER867CFJ4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-VER867CFJ4');
+</script>
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NH5K8Q4R');</script>
+<!-- End Google Tag Manager -->
+
+  <meta name="author" content="Atabak Mardan, PhD">
+  <meta name="publish_date" content="2026-05-25T00:00:00Z">
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>Antigravity Hotel Competitors | Atabak Mardan, PhD</title>
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="Antigravity Hotel Competitors | Atabak Mardan, PhD" />
+  <meta name="description" content="Moving from a traditional self-reported comps model to a modern forward-looking algorithmic approach, this interactive geospatial analytics dashboard evaluates dynamic competitive lodging set algorithms for hotels in Washington D.C. utilizing Google Places and Google Maps drivetime grids." />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://atabak.app/projects/antigravity-hotel-competitors/" />
+  <meta property="og:title" content="Antigravity Hotel Competitors | Atabak Mardan, PhD" />
+  <meta property="og:description" content="Moving from a traditional self-reported comps model to a modern forward-looking algorithmic approach, this interactive geospatial analytics dashboard evaluates dynamic competitive lodging set algorithms for hotels in Washington D.C." />
+  <meta property="og:image" content="https://atabak.app/hotel-competitors-preview.png" />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://atabak.app/projects/antigravity-hotel-competitors/" />
+  <meta property="twitter:title" content="Antigravity Hotel Competitors | Atabak Mardan, PhD" />
+  <meta property="twitter:description" content="Moving from a traditional self-reported comps model to a modern forward-looking algorithmic approach, this interactive geospatial analytics dashboard evaluates dynamic competitive lodging set algorithms for hotels in Washington D.C." />
+  <meta property="twitter:image" content="https://atabak.app/hotel-competitors-preview.png" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Custom CSS Stylesheet -->
+  <link rel="stylesheet" href="./style.css" />
+
+  <style>
+    /* Loader Screen Specific Styles */
+    :root {
+      --primary: #4F8AFF;
+      --secondary: #B388FF;
+      --bg-dark: #090A0F;
+      --text-gray: #A0A5B5;
+    }
+    
+    .stlite-initial-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100vh;
+      background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+      color: #ffffff;
+      z-index: 99999;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+    .stlite-initial-loader::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(79, 138, 255, 0.05) 0%, rgba(0,0,0,0) 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .loader-content {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 400px;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+    .spinner-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin-bottom: 32px;
+    }
+    .glow-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid rgba(79, 138, 255, 0.05);
+      box-sizing: border-box;
+    }
+    .spinner-core {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--primary);
+      border-right-color: rgba(79, 138, 255, 0.2);
+      animation: spin 1.2s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+      box-sizing: border-box;
+    }
+    .loading-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #ffffff;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 30%, rgba(255,255,255,0.7) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .loading-subtitle {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: var(--primary);
+      margin-bottom: 40px;
+      opacity: 0.9;
+    }
+    .loading-status-bar {
+      width: 200px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+    .loading-progress-fill {
+      position: absolute;
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 3px;
+      animation: loading-pulse 2s infinite ease-in-out;
+    }
+    .loading-message {
+      font-size: 13px;
+      color: var(--text-gray);
+      font-weight: 400;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes loading-pulse {
+      0% { left: -50%; }
+      50% { left: 100%; }
+      100% { left: -50%; }
+    }
+    
+    .back-to-portfolio {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-gray);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      transition: color 0.2s ease, transform 0.2s ease;
+      font-family: 'Inter', sans-serif;
+    }
+    .back-to-portfolio:hover {
+      color: var(--primary);
+      transform: translateX(-3px);
+    }
+    .back-to-portfolio svg {
+      margin-right: 6px;
+      transition: transform 0.2s ease;
+    }
+    .back-to-portfolio:hover svg {
+      transform: translateX(-2px);
+    }
+  </style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NH5K8Q4R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+
+  <!-- Loading Screen Overlay -->
+  <div id="stlite-loader" class="stlite-initial-loader">
+    <div class="loader-content">
+      <div class="spinner-container">
+        <div class="glow-ring"></div>
+        <div class="spinner-core"></div>
+      </div>
+      <div class="loading-title">ANTIGRAVITY</div>
+      <div class="loading-subtitle">COMPETITIVE INTELLIGENCE SUITE</div>
+      <div class="loading-status-bar">
+        <div id="loader-fill" class="loading-progress-fill"></div>
+      </div>
+      <div id="loader-message" class="loading-message">Loading dashboard files...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <a href="/" class="back-to-portfolio">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Portfolio
+    </a>
+    <!-- Header Block -->
+    <div class="custom-header-container">
+      <div class="custom-header-row">
+        <h1 class="custom-header-title">
+          ANTIGRAVITY <span>HOTEL COMPETITORS</span>
+        </h1>
+        <span class="custom-header-tag">FDM ALGORITHM</span>
+        <span class="custom-header-subtitle">Washington D.C. Lodging Market Analysis</span>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-navigation">
+      <button class="tab-btn active" data-target="analyzer">Analyzer</button>
+      <button class="tab-btn" data-target="blueprint">Engineering Blueprint</button>
+    </div>
+
+    <!-- Tab 1: Competitor Set Analyzer -->
+    <div id="analyzer" class="tab-content active">
+      <!-- Pitch & PoC Notice Banner -->
+      <div class="glass-card analyzer-pitch-card">
+        <div class="pitch-content">
+          <p class="pitch-text-primary">
+            Traditional competitive sets in hospitality have historically been based on selections stated by the property owner and retrospective (retro) revenue and historical index numbers. This product calculates an <strong>extended competitive set</strong> by taking <strong>future price harmony</strong>, price range, and driving proximity into account to map true customer choice.
+          </p>
+          <p class="pitch-text-disclaimer">
+            <span class="disclaimer-label">Data Notice:</span> The underlying dataset is static and pulled from free sources, so errors in numbers and metadata are inevitable.
+          </p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Column A (Col Left) -->
+        <form class="col-left" id="competitors-form" toolname="hotel_competitor_analysis" tooldescription="Evaluate lodging competitor sets in D.C. based on subject hotel, proximity weights, weekday price correlation, weekend price correlation, and max competitors." toolautosubmit>
+          <!-- Subject Selector Card -->
+          <div class="glass-card">
+            <h3>Select Subject Hotel</h3>
+            <div class="form-group">
+              <div class="select-container">
+                <select id="subject-selector" name="subject" class="custom-select">
+                  <option value="">-- Select a subject hotel --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Algorithmic Weights Card -->
+          <div class="glass-card">
+            <h3>Competitive Gating Weights</h3>
+            <div class="sliders-container">
+              <!-- Proximity Slider -->
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span class="slider-label">Geospatial Proximity Weight</span>
+                  <span class="slider-help" title="Weights geographic distance between subject and candidate.">?</span>
+                </div>
+                <div class="slider-control-row">
+                  <input type="range" id="w_prox_slider" name="proximity_weight" class="weight-slider" min="0.0" max="1.0" step="0.05" value="0.40" />
+                  <input type="number" id="w_prox_val" class="weight-input" min="0.0" max="1.0" step="0.01" value="0.40" />
+                </div>
+              </div>
+              <!-- Weekday Slider -->
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span class="slider-label">Weekday Price Correlation Weight</span>
+                  <span class="slider-help" title="Weights the Pearson correlation of weekday pricing trends.">?</span>
+                </div>
+                <div class="slider-control-row">
+                  <input type="range" id="w_wd_slider" name="weekday_weight" class="weight-slider" min="0.0" max="1.0" step="0.05" value="0.30" />
+                  <input type="number" id="w_wd_val" class="weight-input" min="0.0" max="1.0" step="0.01" value="0.30" />
+                </div>
+              </div>
+              <!-- Weekend Slider -->
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span class="slider-label">Weekend Price Correlation Weight</span>
+                  <span class="slider-help" title="Weights the Pearson correlation of weekend pricing trends.">?</span>
+                </div>
+                <div class="slider-control-row">
+                  <input type="range" id="w_we_slider" name="weekend_weight" class="weight-slider" min="0.0" max="1.0" step="0.05" value="0.30" />
+                  <input type="number" id="w_we_val" class="weight-input" min="0.0" max="1.0" step="0.01" value="0.30" />
+                </div>
+              </div>
+              <!-- Max Comps Slider -->
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span class="slider-label">Max Competitors Limit</span>
+                  <span class="slider-help" title="The maximum number of closest competitors to output.">?</span>
+                </div>
+                <div class="slider-control-row">
+                  <input type="range" id="max_comps_slider" name="max_competitors" class="weight-slider" min="1" max="20" step="1" value="10" />
+                  <input type="number" id="max_comps_val" class="weight-input" min="1" max="20" step="1" value="10" />
+                </div>
+              </div>
+            </div>
+            <!-- Normalized indicators -->
+            <div class="normalized-weights-row">
+              <span>Proximity: <b id="lbl_n_prox">40%</b></span>
+              <span>Weekday: <b id="lbl_n_wd">30%</b></span>
+              <span>Weekend: <b id="lbl_n_we">30%</b></span>
+            </div>
+          </div>
+
+          <!-- Subject Profile Container -->
+          <div id="subject-profile-container">
+            <!-- Dynamically populated from JS -->
+          </div>
+
+          <!-- Geospatial Map Card -->
+          <div class="glass-card">
+            <div class="map-header-row">
+              <h3>Geospatial Competitor Mapping</h3>
+              <button id="expand-map-btn" class="map-expand-btn" title="Expand Map to Fullscreen">⛶</button>
+            </div>
+            <div id="main-map" class="map-box"></div>
+          </div>
+        </form>
+
+        <!-- Column B (Col Right) -->
+        <div class="col-right">
+
+          <!-- Pricing Correlation Curves Card -->
+          <div id="chart-comparison-panel" class="glass-card" style="display: none;">
+            <h3>Quarterly Pricing Trends</h3>
+            <div id="chart-competitor-selector-container" class="form-group">
+              <!-- Dropdown dynamically loaded in app.js -->
+            </div>
+            <div class="charts-grid">
+              <div class="chart-card">
+                <canvas id="chart-weekday"></canvas>
+              </div>
+              <div class="chart-card">
+                <canvas id="chart-weekend"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Competitor Feed panel -->
+          <div class="glass-card">
+            <h3 id="right-col-header">Discovered Competitors List</h3>
+            <div id="competitor-list-container" class="accordion-container">
+              <!-- Toggled accordions dynamically loaded in app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Engineering Blueprint -->
+    <div id="blueprint" class="tab-content blueprint-tab">
+      <!-- Meta Header Banner -->
+      <div class="blueprint-meta-header">
+        <div class="blueprint-meta-item">
+          <span class="blueprint-meta-label">Total Properties</span>
+          <span class="blueprint-meta-value">34 <span>Hotels</span></span>
+        </div>
+        <div class="blueprint-meta-item">
+          <span class="blueprint-meta-label">Data Coverage</span>
+          <span class="blueprint-meta-value">100% <span>D.C. Pilot</span></span>
+        </div>
+        <div class="blueprint-meta-item">
+          <span class="blueprint-meta-label">Drivetime Pairs</span>
+          <span class="blueprint-meta-value">1,156 <span>Edges</span></span>
+        </div>
+        <div class="blueprint-meta-item">
+          <span class="blueprint-meta-label">ETL Version</span>
+          <span class="blueprint-meta-value">v1.2.0-beta</span>
+        </div>
+      </div>
+
+      <!-- Container for dynamic header content -->
+      <div id="blueprint-header-container">
+        <!-- Populated from blueprint MD -->
+      </div>
+
+      <!-- Accordion Sections for blueprint specification -->
+      <div class="blueprint-sections">
+        <!-- Section 1 -->
+        <div class="accordion-item" id="bp-item-1">
+          <button class="accordion-header" onclick="toggleAccordion('bp-item-1')">
+            <div class="accordion-header-left">
+              <span class="rank-bubble">❶</span>
+              <span>The Core Methodology: STR vs. Forward Demand</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="accordion-chevron">▼</span>
+            </div>
+          </button>
+          <div class="accordion-content">
+            <div id="blueprint-sec1" class="blueprint-section-content">
+              <!-- Dynamically populated from blueprint MD -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="accordion-item" id="bp-item-2">
+          <button class="accordion-header" onclick="toggleAccordion('bp-item-2')">
+            <div class="accordion-header-left">
+              <span class="rank-bubble">❷</span>
+              <span>Platform Architecture & Decoupled Latency Model</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="accordion-chevron">▼</span>
+            </div>
+          </button>
+          <div class="accordion-content">
+            <div id="blueprint-sec2" class="blueprint-section-content">
+              <!-- Dynamically populated from blueprint MD -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="accordion-item" id="bp-item-3">
+          <button class="accordion-header" onclick="toggleAccordion('bp-item-3')">
+            <div class="accordion-header-left">
+              <span class="rank-bubble">❸</span>
+              <span>Offline ETL Pipeline & Jaro-Winkler Matching</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="accordion-chevron">▼</span>
+            </div>
+          </button>
+          <div class="accordion-content">
+            <div id="blueprint-sec3" class="blueprint-section-content">
+              <!-- Dynamically populated from blueprint MD -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="accordion-item" id="bp-item-4">
+          <button class="accordion-header" onclick="toggleAccordion('bp-item-4')">
+            <div class="accordion-header-left">
+              <span class="rank-bubble">❹</span>
+              <span>Algorithmic Competitor Set Funnel Formulation</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="accordion-chevron">▼</span>
+            </div>
+          </button>
+          <div class="accordion-content">
+            <div id="blueprint-sec4" class="blueprint-section-content">
+              <!-- Dynamically populated from blueprint MD -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Map Modal overlay -->
+  <div id="map-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Fullscreen Map View</h3>
+        <button id="modal-close" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-map-container">
+        <div id="modal-map" style="width: 100%; height: 100%;"></div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Scripts -->
+  <!-- Application Script -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
