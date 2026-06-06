@@ -13,6 +13,29 @@ import logging
 import csv
 import random
 from datetime import datetime
+from pydantic import BaseModel, Field, ValidationError
+from typing import Optional, List, Dict, Any
+from tenacity import retry, stop_after_attempt, wait_exponential
+
+# ── DATA VALIDATION MODELS (PYDANTIC) ───────────────────────────────
+
+class TripAdvisorHotel(BaseModel):
+    raw_id: str
+    name: str
+    lat: float
+    lon: float
+    star: float = Field(ge=0.0, le=5.0)
+    review_score: float = Field(ge=0.0, le=5.0)
+    review_count: int = Field(ge=0)
+    capacity: int = Field(ge=0)
+    price_tier: str
+    image: str
+    is_extended_stay: bool
+    ta_url: str
+
+class BookingPricing(BaseModel):
+    price: float = Field(ge=0.0)
+
 
 # Set up logging
 logging.basicConfig(
@@ -471,6 +494,7 @@ def calculate_drivetime_fallback(dist_miles):
     
     return round(drivetime, 1)
 
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
 def query_google_maps_matrix(subj, comps, api_key):
     """Queries Google Maps Distance Matrix API. Returns dict of competitor_id -> drivetime_mins."""
     if not api_key:
@@ -596,20 +620,24 @@ def run_live_scraping():
             if isinstance(hero_image, list) and hero_image:
                 hero_image = hero_image[0]
                 
-            discovered_hotels.append({
-                "raw_id": item.get("id"),
-                "name": item.get("name"),
-                "lat": float(coords[0]),
-                "lon": float(coords[1]),
-                "star": star_rating,
-                "review_score": review_score,
-                "review_count": review_count,
-                "capacity": int(capacity),
-                "price_tier": price_tier,
-                "image": hero_image,
-                "is_extended_stay": "extended" in item.get("name", "").lower() or "residence" in item.get("name", "").lower(),
-                "ta_url": item.get("website") or f"https://www.tripadvisor.com/Search?q={item.get('name').replace(' ', '+')}"
-            })
+            try:
+                hotel_obj = TripAdvisorHotel(**{
+                    "raw_id": str(item.get("id")),
+                    "name": str(item.get("name")),
+                    "lat": float(coords[0]),
+                    "lon": float(coords[1]),
+                    "star": float(star_rating),
+                    "review_score": float(review_score),
+                    "review_count": int(review_count),
+                    "capacity": int(capacity),
+                    "price_tier": str(price_tier),
+                    "image": str(hero_image),
+                    "is_extended_stay": "extended" in str(item.get("name", "")).lower() or "residence" in str(item.get("name", "")).lower(),
+                    "ta_url": str(item.get("website") or f"https://www.tripadvisor.com/Search?q={str(item.get('name')).replace(' ', '+')}")
+                })
+                discovered_hotels.append(hotel_obj.model_dump())
+            except ValidationError as e:
+                logger.warning(f"Data validation failed for hotel {item.get('name')}: {e}")
             
     logger.info(f"Discovered {len(discovered_hotels)} valid hotels with coordinates.")
     
@@ -693,7 +721,10 @@ def run_live_scraping():
                         clean_price = float(b_price_str.replace("$", "").replace(",", "").strip())
                     else:
                         clean_price = float(b_price_str)
-                except ValueError:
+                    
+                    bp = BookingPricing(price=clean_price)
+                    clean_price = bp.price
+                except (ValueError, ValidationError):
                     continue
                 
                 # Perform 3-pass record linkage on this booking item against TripAdvisor pilot hotels
